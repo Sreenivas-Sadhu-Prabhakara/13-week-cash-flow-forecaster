@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>13-Week Cash-Flow Forecaster · Open MSME</title>
+<meta name="description" content="A free, single-binary rolling thirteen-week cash-flow forecast for a small business in India or the Philippines. Import a bank statement CSV, add the invoices and bills you already know about, and see which week the money runs short — in the best, ordinary and bad case — with low-balance alerts against a buffer you set. Runs on your own machine; no accounts, no bank feed, no network.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> 13-Week Cash Flow <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance &amp; working capital · India and the Philippines</p>
+    <h1>Thirteen weeks of cash, from the statement you already have</h1>
+    <p class="lede">Most small businesses run on one number: what the bank says this morning. That number knows nothing about the supplier due on the 21st or the customer who has gone quiet, so a crunch everybody could have seen still arrives as a surprise. This builds the rolling thirteen-week view instead — best case, ordinary case and bad case — and names the day the money runs short.</p>
+    <div class="who">
+      <span class="pill">Owner-operators and part-time bookkeepers</span>
+      <span class="pill reg">Whole paise and centavos · never a floating-point rupee</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>Three things go in: the <strong>bank statement</strong> you can export as a CSV, the <strong>invoices and bills with a date on them</strong>, and the <strong>payments that repeat</strong> — wages, rent, a loan instalment. Out comes a thirteen-week projection of the bank balance, day by day underneath and week by week on the face of it, run three times under three sets of assumptions.</p>
+
+    <p><strong>It answers one question.</strong> <em>Which week does the money run short, and by how much?</em> You set the buffer you will not go below — a working minimum, or a negative figure to model an overdraft limit — and the tool reports the first day the balance ends below it, how far below, how many days in all, and which weeks they fall in.</p>
+
+    <p><strong>It separates the lumps from the hum.</strong> The large dated movements you can name are placed on their dates. Everything routine — counter sales, UPI and GCash receipts, fuel, small purchases — is averaged into a weekly <em>run-rate</em> taken from the statement, and spread evenly across each week. Keeping the two apart is the whole trick: a forecast built only from invoices ignores the daily takings, and one built only from an average ignores the ₹2,60,000 supplier payment that empties the account on a Monday.</p>
+
+    <p><strong>It is honest about the day, not just the week.</strong> Balances are end of day. A week that opens at ₹2,05,000, pays a supplier ₹2,60,000 on the Monday and is paid ₹2,20,000 on the Thursday closes comfortably at ₹1,79,000 — and spends Monday night at <strong>minus ₹53,000</strong>. A weekly-closing forecast hides that. This one reports it, and grades the week by its worst day.</p>
+
+    <h2>Who it's for</h2>
+    <p>Small businesses in <strong>India</strong> and the <strong>Philippines</strong> that invoice: traders, fabricators, workshops, printers, small manufacturers, contractors, agencies, distributors. The ones where the owner is also the credit controller, and where a bookkeeper comes in two days a week.</p>
+    <p>It suits anybody who is paid on terms and pays on terms. A shop with no receivables at all gets less from it, though the run-rate and the repeating payments still give a usable projection from the statement alone.</p>
+
+    <h2>The rules it implements</h2>
+    <p>There is no statute here. Cash-flow forecasting is not regulated in either market, and this tool deliberately asserts no tax rate, no due-date rule and no filing deadline — a GST or BIR payment is an item you enter with the date and amount you were assessed, like any other payable. What it does have is a set of <strong>arithmetic rules</strong>, each one deliberate and each one editable.</p>
+
+    <table class="breakdown">
+      <thead><tr><th>Rule</th><th>What the tool does</th><th>Why, and what you can change</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Horizon</td>
+          <td>Exactly thirteen weeks, 91 days, from the day after your opening balance.</td>
+          <td>A quarter is the horizon over which a small business can actually name most of what it will pay and be paid. Fixed.</td>
+        </tr>
+        <tr>
+          <td>Money</td>
+          <td>Whole paise or centavos in an integer, from parsing to printing.</td>
+          <td>No binary floating-point number touches an amount anywhere in the tool, so ninety-one days of addition cannot drift by a centavo.</td>
+        </tr>
+        <tr>
+          <td>Balances</td>
+          <td>End of day. Everything dated on a day is netted, then the day's closing balance is compared with the buffer.</td>
+          <td>It is the overnight balance a bank bounces a cheque against. Fixed.</td>
+        </tr>
+        <tr>
+          <td>Run-rate</td>
+          <td>The arithmetic <em>mean</em> per week over whole weeks, counted back from the statement's last line.</td>
+          <td>The mean, not the median: rent falls in one week out of four and a median would forget it. The look-back is yours, 4 to 52 weeks, default 13.</td>
+        </tr>
+        <tr>
+          <td>Too little history</td>
+          <td>Under four full weeks, no average is taken and the tool says so rather than guessing.</td>
+          <td>Fewer than four weeks cannot carry a monthly bill fairly. Type the figure in by hand instead, or switch the run-rate off.</td>
+        </tr>
+        <tr>
+          <td>Double counting</td>
+          <td>A statement line you untick, or one at or above a size cap you set, is left out of the average.</td>
+          <td>A loan drawn, a machine bought, or an invoice already listed as a receivable would otherwise be averaged into all thirteen weeks as well as counted on its date.</td>
+        </tr>
+        <tr>
+          <td>Overdue items</td>
+          <td>An unsettled item dated before day one is placed on day one, and the tool warns that it has done so.</td>
+          <td>Ignoring it would flatter the forecast; spreading it would be a guess. Mark it settled, or give it a realistic expected date.</td>
+        </tr>
+        <tr>
+          <td>Beyond week 13</td>
+          <td>Reported as a total, not counted.</td>
+          <td>It is outside the window. Rolling the forecast forward brings it in.</td>
+        </tr>
+        <tr>
+          <td>Repeating items</td>
+          <td>Monthly and quarterly items are counted from the first occurrence, with the day of the month clamped to the month's length.</td>
+          <td>Rent due on the 31st comes back to the 31st after February, rather than drifting to the 28th for good.</td>
+        </tr>
+        <tr>
+          <td>Rounding</td>
+          <td>A weekly run-rate divided across seven days puts the odd paise on the last day for money in and the first day for money out.</td>
+          <td>The week still adds up exactly, and the rounding never flatters the balance.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>The three cases</h2>
+    <p>A bill does not get smaller because the month is going badly, so the cases leave payables and repeating items exactly where they are. What a case changes is <strong>whether a receipt is counted, how late it arrives, and how the run-rate is scaled</strong>. You mark each invoice <em>firm</em>, <em>expected</em> or <em>doubtful</em>; the case decides what happens to each of those three.</p>
+    <table class="breakdown">
+      <thead><tr><th>Case</th><th>Firm</th><th>Expected</th><th>Doubtful</th><th class="num">Run-rate in</th><th class="num">Run-rate out</th></tr></thead>
+      <tbody>
+        <tr><td>Best</td><td>on time</td><td>on time</td><td>on time</td><td class="num">110%</td><td class="num">100%</td></tr>
+        <tr><td>Ordinary</td><td>on time</td><td>on time</td><td>not counted</td><td class="num">100%</td><td class="num">100%</td></tr>
+        <tr><td>Bad</td><td>on time</td><td>21 days late</td><td>not counted</td><td class="num">80%</td><td class="num">110%</td></tr>
+      </tbody>
+    </table>
+    <p>Those six defaults are <strong>this tool's own conventions and nothing more</strong> — not an accounting standard, not a lender's model, not a rule from anywhere. Every one of them is editable in the interface, and the arithmetic follows whatever you set. If your bad month is a thirty-day delay rather than twenty-one, say so.</p>
+
+    <h2>A worked example</h2>
+    <p>A trader's book on <strong>Sunday 6 December 2026</strong>: ₹1,80,000 in the bank, a buffer of ₹50,000, and a run-rate typed in by hand of ₹42,000 a week in and ₹28,000 out. Week 1 is 7–13 December.</p>
+    <pre>Owed to you           Sri Balaji Stores   INV-204   1,40,000   due 18 Dec   firm
+                      Metro Hardware      INV-209   2,20,000   due 24 Dec   expected
+                      Kaveri Builders     INV-188     95,000   due 11 Dec   doubtful
+Owed by you           Agro Mills          BILL-77   2,60,000   due 21 Dec
+                      GST payment                     48,000   due 20 Dec
+Every month           Wages                           60,000   from 7 Dec
+                      Shop rent                       35,000   from 10 Dec</pre>
+
+    <p><strong>In the ordinary case</strong> the doubtful ₹95,000 is not counted at all. Week 1 pays the wages and the rent and closes at ₹99,000. Week 2 takes Sri Balaji's ₹1,40,000, pays the GST, and closes at ₹2,05,000. Week 3 is the one that matters:</p>
+    <pre>Week 3, 21–27 Dec       opens        2,05,000
+  Mon 21  Agro Mills   −2,60,000   run-rate net +2,000   →   −53,000
+  Thu 24  Metro Hardware +2,20,000                       →  1,69,000
+                        closes        1,79,000   lowest day −53,000</pre>
+    <p>The week closes ₹1,79,000 to the good and still spends Monday night ₹1,03,000 below the buffer. That is the finding: <strong>not "we are short this quarter", but "move the Agro Mills payment to the 24th, or ask Metro to pay on the 18th"</strong> — two phone calls, made three weeks early, that nothing in a bank balance would have prompted.</p>
+    <p><strong>In the bad case</strong> Metro's ₹2,20,000 arrives twenty-one days late, on 14 January, and the run-rate drops to 80% in and rises to 110% out. The hole stops being a single night and becomes five weeks: week 3 closes at −₹74,600, week 5 at −₹1,64,000, and the account does not come back above the buffer until the middle of January.</p>
+    <p>Those figures are not illustrative. They are asserted in <code>internal/forecast/project_test.go</code>, so if the arithmetic ever changes, the test fails.</p>
+
+    <h2>Reading a bank statement</h2>
+    <p>Bank CSV exports are all different and none of them is documented. The reader handles the shapes that actually turn up:</p>
+    <ul>
+      <li><strong>Headers</strong> found by name and by hint — <code>Narration</code>, <code>Particulars</code>, <code>Transaction Details</code>; <code>Withdrawal Amt. (INR)</code>, <code>Debit</code>, <code>Paid Out</code>; a single signed <code>Amount</code> column, with or without a <code>Dr/Cr</code> column beside it. Preamble rows above the header are skipped. If your bank is still not recognised, name the columns yourself in the interface.</li>
+      <li><strong>Amounts</strong> written <code>1,25,000.50</code> (Indian grouping), <code>125,000.50</code> (western), <code>(300.00)</code>, <code>300.00 Dr</code>, <code>450.00-</code>, <code>₹ 1,000</code>, <code>PHP 2,500.00</code>. Anything it cannot read for certain — a decimal comma, three decimal places — is refused rather than guessed at.</li>
+      <li><strong>Dates</strong> as <code>2026-12-08</code>, <code>08-Dec-2026</code>, <code>Dec 8, 2026</code>, or all-numeric. For <code>03/04/2026</code> nothing in the digits settles day-first against month-first, so the tool looks down the column for a date that can only be read one way; failing that it falls back on your currency — day first for a rupee book, month first for a peso one — <strong>and tells you it guessed</strong>.</li>
+      <li><strong>Overlap</strong> between this month's download and last month's is merged, not duplicated. Two genuinely identical lines — the same customer paying the same amount twice in a day — are both kept.</li>
+      <li><strong>Missing rows</strong> show up: where a running balance does not follow from the line before, the import reports a balance break, which usually means the export dropped rows or is not in one order.</li>
+    </ul>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o 13-week-cash-flow-forecaster .
+./13-week-cash-flow-forecaster
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./13-week-cash-flow-forecaster -addr 127.0.0.1:8209 -data ~/cashflow.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Balance &amp; assumptions</strong>: your currency, the bank balance and the date it is as of, and the buffer you will not go below. Then import a statement, and add the invoices and bills you already know about.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your settings, your statement lines, your receivables and payables and your repeating items. It is written with owner-only permissions and replaced atomically — to a temporary file in the same directory, then renamed into place — so a crash, a full disk or a closed laptop leaves the previous good file intact rather than half of a new one. Back it up by copying that one file.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font. <strong>There is no bank feed and there is not going to be one.</strong> Your statement is a file you exported yourself, and it stays a file on your own disk; a tool that holds a small business's banking credentials is a tool that can lose them.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Thirteen weeks, three cases</h3>
+        <p>Best, ordinary and bad, side by side, each with its own lowest balance and its own first day below the buffer. Switch between them without re-entering anything.</p>
+      </div>
+      <div class="feat">
+        <h3>Day-level alerts</h3>
+        <p>The first day the balance ends below your buffer, how far below, how many days in all and which weeks. The week is graded by its worst day, not its closing balance.</p>
+      </div>
+      <div class="feat">
+        <h3>A run-rate from your own bank</h3>
+        <p>The weekly mean of everything routine, over a window you choose, with one-offs excluded by a tick or by a size cap so nothing is counted twice.</p>
+      </div>
+      <div class="feat">
+        <h3>Statement import that copes</h3>
+        <p>Header detection, Indian and western digit grouping, Dr/Cr suffixes, bracketed negatives, day-first or month-first dates, and overlap merged rather than doubled.</p>
+      </div>
+      <div class="feat">
+        <h3>Confidence per invoice</h3>
+        <p>Firm, expected or doubtful — your judgement, recorded once per invoice, with each case deciding what to do with each level.</p>
+      </div>
+      <div class="feat">
+        <h3>Repeating payments</h3>
+        <p>Weekly, fortnightly, monthly or quarterly, from a first occurrence and optionally to a last. Month ends are clamped and recover, so the 31st stays the 31st.</p>
+      </div>
+      <div class="feat">
+        <h3>Every week opens up</h3>
+        <p>Each week lists the dated movements behind it, with a note saying when an item has been moved — pulled to day one because it is overdue, or pushed back because this case assumes it is late.</p>
+      </div>
+      <div class="feat">
+        <h3>Warnings about the inputs</h3>
+        <p>A stale opening balance, statement lines dated inside the forecast window, a run-rate set to come from a statement that is too short — said plainly, before you act on the numbers.</p>
+      </div>
+      <div class="feat">
+        <h3>Spreadsheet in and out</h3>
+        <p>Receivables and payables round-trip as CSV, and an ageing report imports once its columns are renamed. Each case exports week by week as plain decimals.</p>
+      </div>
+    </div>
+
+    <h2>Scope, and where we stopped short</h2>
+    <details class="assumptions">
+      <summary>Every assumption, and what it rests on</summary>
+      <p><strong>Thirteen weeks.</strong> A convention — the standard short-term liquidity horizon, and about as far out as a small business can name real dates. Not configurable, because every screen and every export is built around the quarter.</p>
+      <p><strong>The default cases (110/100, 100/100, 80/110, 21 days late).</strong> This tool's own conventions, chosen to bracket an ordinary quarter. They are not derived from any study, standard or lender's model, and the interface says so. Set your own.</p>
+      <p><strong>Four full weeks minimum for an average, thirteen by default.</strong> A convention. Four weeks is the least that can carry a monthly bill fairly; thirteen is three turns of any monthly cycle.</p>
+      <p><strong>A balance more than seven days old is called stale.</strong> A convention, and only a warning — a week-old balance is last week's forecast.</p>
+      <p><strong>No tax rates, no due-date rules, no deadlines.</strong> Deliberately none. GST, VAT, BIR and TDS payments are items you enter with the amount and date you were assessed. Encoding a rate or a filing date here would be a second place for it to go out of date, and getting it wrong would move the one number the tool exists to produce.</p>
+      <p><strong>No interest, no overdraft charge, no penalty arithmetic.</strong> The tool reports the shortfall; what it costs you depends on your facility. Model an overdraft limit by entering it as a negative buffer.</p>
+      <p><strong>No currency conversion.</strong> One book, one currency, chosen between the rupee and the peso — which sets the symbol, the digit grouping and how an ambiguous numeric date is read. An export sale invoiced in dollars is entered at the rate you expect to get.</p>
+      <p><strong>No seasonality, no trend, no growth rate.</strong> The run-rate is a flat weekly mean held constant across all thirteen weeks. It does not learn that December is your best month. Where you know a week will be different, enter the difference as an item.</p>
+      <p><strong>Weekends and bank holidays are not modelled.</strong> A payment dated Sunday is counted on Sunday. Neither market has a holiday calendar this tool could ship and keep current, and the day either side rarely changes the finding.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This is a planning aid, not accounting and not advice.</strong> There is no ledger here, no double entry, no return filed, no invoice sent and no payment made. It is a liquidity view of the next quarter built from figures you supply.</p>
+      <p>It knows only what you typed in or imported. An invoice you have not entered cannot appear. A customer who has quietly stopped paying still looks like a customer until you mark the invoice doubtful. The run-rate assumes next quarter looks broadly like last quarter, and the day it stops being true is the day the forecast stops being right. Check the warnings at the top of the forecast before you act on any figure, and treat the bad case as the one worth planning against.</p>
+    </div>
+
+    <h2>Part of Open MSME</h2>
+    <p>Open MSME is a set of free, open-source, single-purpose tools for micro and small businesses in India and the Philippines. Each one runs on the owner's own machine, stores its data in one local file, and makes no network call.</p>
+    <pre>All the tools   https://sreenivas-sadhu-prabhakara.github.io/openmsme/
+This repository https://github.com/Sreenivas-Sadhu-Prabhakara/13-week-cash-flow-forecaster</pre>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

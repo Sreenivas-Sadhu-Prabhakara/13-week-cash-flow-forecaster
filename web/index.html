@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>13-Week Cash-Flow Forecaster · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> 13-Week Cash Flow <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your book is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance &amp; working capital · India and the Philippines</p>
+    <h1>Thirteen weeks of cash, from the statement you already have</h1>
+    <p class="lede">A bank balance tells you about today. This takes your statement, the invoices you are waiting on and the bills you already know about, and says which week the money runs short — in the best case, the ordinary case and the bad case — while there is still time to do something about it.</p>
+    <div class="who">
+      <span class="pill">Owner-operators and part-time bookkeepers</span>
+      <span class="pill reg">Whole paise and centavos · no rounding to rupees</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="forecast" aria-pressed="true">The forecast</button>
+    <button type="button" data-tab="items" aria-pressed="false">Owed to you, owed by you</button>
+    <button type="button" data-tab="recurring" aria-pressed="false">Repeating payments</button>
+    <button type="button" data-tab="statement" aria-pressed="false">Bank statement</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Balance &amp; assumptions</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── the forecast ───────── -->
+  <section class="card panel" id="panel-forecast">
+    <h2>Will the money last thirteen weeks?</h2>
+
+    <div id="warnings"></div>
+    <div id="cases" class="cases"></div>
+
+    <div class="caseline">
+      <div class="field">
+        <label id="case-label">Show me the</label>
+        <div class="seg" role="group" aria-labelledby="case-label">
+          <button type="button" data-case="best" aria-pressed="false">Best case</button>
+          <button type="button" data-case="base" aria-pressed="true">Ordinary case</button>
+          <button type="button" data-case="worst" aria-pressed="false">Bad case</button>
+        </div>
+      </div>
+      <span class="sp"></span>
+      <div class="btnrow">
+        <a class="btn ghost" id="forecast-export" href="api/forecast.csv?scenario=base">Download this case</a>
+        <button class="btn ghost" type="button" id="forecast-print">Print it</button>
+      </div>
+    </div>
+
+    <div id="alert"></div>
+
+    <div class="tablewrap">
+      <table class="breakdown weeks" id="weeks-table">
+        <thead>
+          <tr>
+            <th>Week</th><th class="num">Opening</th><th class="num">Owed to you</th>
+            <th class="num">Repeating in</th><th class="num">Run-rate in</th>
+            <th class="num">Owed by you</th><th class="num">Repeating out</th><th class="num">Run-rate out</th>
+            <th class="num">Net</th><th class="num">Closing</th><th class="num">Lowest day</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">The run-rate underneath it</h3>
+    <div class="counts" id="rate-counts"></div>
+    <p class="note" id="rate-note"></p>
+
+    <p class="note">Balances are end of day: everything dated on a day is netted before that day's balance is compared with your buffer, so a supplier paid on Monday and a customer paying on Thursday show as the Monday dip they really are. The weekly run-rate is spread evenly across its seven days. This arithmetic knows only what you have typed in or imported — an invoice you have not entered cannot appear here.</p>
+  </section>
+
+  <!-- ───────── receivables and payables ───────── -->
+  <section class="card panel" id="panel-items" hidden>
+    <h2>Invoices and bills with a date on them</h2>
+    <p class="hint">The large, dated, one-off movements: an invoice you have raised, a supplier bill, a tax payment, an advance you have promised. Everything small and routine belongs in the run-rate instead, not here.</p>
+
+    <div class="tablewrap">
+      <table class="breakdown list" id="items-table">
+        <thead>
+          <tr><th>Way</th><th>Who</th><th class="num">Amount</th><th>Due</th><th>Expected</th><th>Confidence</th><th>Settled</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="items-empty" hidden>Nothing entered yet. Add the invoices you are waiting on and the bills you already know about — or import an ageing report below.</p>
+
+    <h3 class="sub">Add or edit one</h3>
+    <form id="item-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="i-direction">Which way</label>
+          <select id="i-direction">
+            <option value="in">Money coming in — a customer owes you</option>
+            <option value="out">Money going out — you owe somebody</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="i-amount">Amount <span class="hint">1,25,000.50 and 125000.5 both read</span></label>
+          <div class="inp"><input type="text" id="i-amount" required inputmode="decimal" placeholder="140000"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="i-party" id="i-party-label">Customer</label>
+          <div class="inp"><input type="text" id="i-party" required placeholder="Sri Balaji Stores"></div>
+        </div>
+        <div class="field">
+          <label for="i-reference">Reference <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="i-reference" placeholder="INV-204"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="i-due">Due on</label>
+          <input type="date" id="i-due" required>
+        </div>
+        <div class="field">
+          <label for="i-expected">Really expected on <span class="hint">leave empty if the due date is realistic</span></label>
+          <input type="date" id="i-expected">
+        </div>
+      </div>
+      <div class="field" id="i-confidence-field">
+        <label for="i-confidence">How sure are you of the date? <span class="hint">only for money coming in; a bill is a bill</span></label>
+        <select id="i-confidence">
+          <option value="firm">Firm — confirmed, or a cheque already in hand</option>
+          <option value="expected" selected>Expected — normally pays about on time</option>
+          <option value="doubtful">Doubtful — disputed, or habitually late</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="i-notes">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="i-notes"></div>
+      </div>
+      <div class="toggles">
+        <label for="i-settled"><input type="checkbox" id="i-settled"> Already settled — leave it out of the forecast</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save it</button>
+        <button class="btn ghost" type="button" id="item-cancel">Clear the form</button>
+      </div>
+      <p class="note" id="item-editing" hidden></p>
+    </form>
+
+    <h3 class="sub">A spreadsheet of them</h3>
+    <p class="hint">One CSV holds the lot, in the columns <code>direction, party, reference, amount, due, expected, confidence, settled, notes</code>. An ageing report out of your accounting software works too once the columns are renamed; <code>in</code>, <code>receivable</code> and <code>ar</code> all read as money coming in. A row that cannot be read is reported by its line number and left out — the file is not refused.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/items.csv" download="receivables-payables.csv">Download them all</a>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="items-file">Import a CSV</label>
+        <input type="file" id="items-file" accept=".csv,text/csv">
+      </div>
+      <div class="field">
+        <label for="items-order">How to read 03/04/2026 <span class="hint">if the file has numeric dates</span></label>
+        <select id="items-order">
+          <option value="auto">As my currency suggests</option>
+          <option value="dmy">Day first — 3 April</option>
+          <option value="mdy">Month first — 4 March</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="items-import">Import that file</button>
+    </div>
+    <div id="items-report"></div>
+  </section>
+
+  <!-- ───────── recurring ───────── -->
+  <section class="card panel" id="panel-recurring" hidden>
+    <h2>What repeats every week, fortnight, month or quarter</h2>
+    <p class="hint">Wages, rent, a loan instalment, a retainer. Give the first occurrence and the rhythm; the forecast places the rest. A monthly item is always counted from the first occurrence, so rent set for the 31st comes back to the 31st after February rather than drifting to the 28th for good.</p>
+
+    <div class="tablewrap">
+      <table class="breakdown list" id="recurring-table">
+        <thead>
+          <tr><th>Way</th><th>What</th><th class="num">Amount</th><th>How often</th><th>First</th><th>Stops after</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="recurring-empty" hidden>Nothing repeating yet. Wages and rent are usually the two biggest things in a thirteen-week forecast.</p>
+
+    <h3 class="sub">Add or edit one</h3>
+    <form id="recurring-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="r-direction">Which way</label>
+          <select id="r-direction">
+            <option value="out" selected>Money going out</option>
+            <option value="in">Money coming in</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-amount">Amount each time</label>
+          <div class="inp"><input type="text" id="r-amount" required inputmode="decimal" placeholder="60000"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-label">What it is</label>
+          <div class="inp"><input type="text" id="r-label" required placeholder="Wages"></div>
+        </div>
+        <div class="field">
+          <label for="r-frequency">How often</label>
+          <select id="r-frequency">
+            <option value="weekly">Every week</option>
+            <option value="fortnightly">Every fortnight</option>
+            <option value="monthly" selected>Every month</option>
+            <option value="quarterly">Every quarter</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-first">First occurrence <span class="hint">an earlier date is fine; the rhythm is counted from it</span></label>
+          <input type="date" id="r-first" required>
+        </div>
+        <div class="field">
+          <label for="r-last">Nothing after <span class="hint">optional — a loan that ends, a lease that runs out</span></label>
+          <input type="date" id="r-last">
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save it</button>
+        <button class="btn ghost" type="button" id="recurring-cancel">Clear the form</button>
+      </div>
+      <p class="note" id="recurring-editing" hidden></p>
+    </form>
+  </section>
+
+  <!-- ───────── statement ───────── -->
+  <section class="card panel" id="panel-statement" hidden>
+    <h2>Import a bank statement</h2>
+    <p class="hint">Export a CSV from your bank's net banking — ideally a full quarter — and drop it in. The tool finds the date, narration, debit, credit and balance columns by their headers, reads amounts written any of the usual ways (<code>1,25,000.50</code>, <code>(300.00)</code>, <code>450.00 Dr</code>), and merges the file with what is already here, so next month's download overlapping the last few days of this one does not double anything.</p>
+
+    <div class="field">
+      <label for="statement-file">The CSV file</label>
+      <input type="file" id="statement-file" accept=".csv,text/csv,text/plain">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="statement-order">How to read 03/04/2026 <span class="hint">Indian banks print day first, Philippine ones usually month first</span></label>
+        <select id="statement-order">
+          <option value="auto">Work it out from the file, then fall back on my currency</option>
+          <option value="dmy">Day first — 3 April</option>
+          <option value="mdy">Month first — 4 March</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="statement-opening">The closing balance <span class="hint">where the forecast should start from</span></label>
+        <select id="statement-opening">
+          <option value="1" selected>Use it as my opening balance</option>
+          <option value="0">Leave my opening balance alone</option>
+        </select>
+      </div>
+    </div>
+    <details class="assumptions">
+      <summary>My bank's headers are not being recognised</summary>
+      <p class="hint">Type the header exactly as it appears in the file. Leave a box empty to let the tool find that column itself. Either a debit and a credit column, or one amount column — with a Dr/Cr column beside it if the amounts have no sign.</p>
+      <div class="row3">
+        <div class="field"><label for="col-date">Date column</label><div class="inp"><input type="text" id="col-date"></div></div>
+        <div class="field"><label for="col-description">Narration column</label><div class="inp"><input type="text" id="col-description"></div></div>
+        <div class="field"><label for="col-balance">Balance column</label><div class="inp"><input type="text" id="col-balance"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="col-debit">Debit column</label><div class="inp"><input type="text" id="col-debit"></div></div>
+        <div class="field"><label for="col-credit">Credit column</label><div class="inp"><input type="text" id="col-credit"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="col-amount">Single amount column</label><div class="inp"><input type="text" id="col-amount"></div></div>
+        <div class="field"><label for="col-type">Dr/Cr column</label><div class="inp"><input type="text" id="col-type"></div></div>
+      </div>
+    </details>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="statement-import">Import that statement</button>
+    </div>
+    <div id="import-report"></div>
+
+    <h3 class="sub">What is in the book now</h3>
+    <div class="counts" id="txn-counts"></div>
+    <p class="hint">Untick a line to leave it out of the run-rate: a loan drawn down, a machine bought, an invoice that is already listed above as a receivable. One-offs left in would be averaged into every one of the next thirteen weeks.</p>
+    <div class="tablewrap">
+      <table class="breakdown list" id="txn-table">
+        <thead>
+          <tr><th>Date</th><th>Narration</th><th class="num">Amount</th><th class="num">Balance</th><th>In the run-rate</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="txn-empty" hidden>No statement imported yet. Without one you can still forecast — set the opening balance and type the weekly run-rate in by hand under Balance &amp; assumptions.</p>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="statement-clear">Remove every statement line</button>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Where you are starting from, and what you are assuming</h2>
+
+    <h3 class="sub">Your business and your bank balance</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-business">Business name <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-business"></div>
+      </div>
+      <div class="field">
+        <label for="s-currency">Currency</label>
+        <select id="s-currency">
+          <option value="INR">Indian rupee — ₹</option>
+          <option value="PHP">Philippine peso — ₱</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="s-opening-date">Balance as at the close of <span class="hint">week 1 starts the next day</span></label>
+        <input type="date" id="s-opening-date">
+      </div>
+      <div class="field">
+        <label for="s-opening">Balance on that day</label>
+        <div class="inp"><input type="text" id="s-opening" inputmode="decimal" placeholder="180000"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-min">The buffer you will not go below <span class="hint">a negative figure models an overdraft limit — enter −50000 for a ₹50,000 limit</span></label>
+      <div class="inp"><input type="text" id="s-min" inputmode="decimal" placeholder="50000"></div>
+    </div>
+
+    <h3 class="sub">The run-rate: the ordinary week nobody invoices</h3>
+    <p class="hint">Counter sales, UPI and GCash receipts, fuel, small purchases. Taken from the statement as a weekly mean over whole weeks — the mean, not the median, because rent falls in one week out of four and a median would forget it. Type your own figure instead if the statement is not representative, or switch it off to forecast dated items only.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="s-in-mode">Weekly money in</label>
+        <select id="s-in-mode">
+          <option value="history">From the bank statement</option>
+          <option value="manual">A figure I will type</option>
+          <option value="off">Nothing — dated items only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-manual-in">That figure <span class="hint">used when the line beside it says so</span></label>
+        <div class="inp"><input type="text" id="s-manual-in" inputmode="decimal" placeholder="42000"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="s-out-mode">Weekly money out</label>
+        <select id="s-out-mode">
+          <option value="history">From the bank statement</option>
+          <option value="manual">A figure I will type</option>
+          <option value="off">Nothing — dated items only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-manual-out">That figure</label>
+        <div class="inp"><input type="text" id="s-manual-out" inputmode="decimal" placeholder="28000"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="s-lookback">Weeks of statement to average <span class="hint">4 to 52</span></label>
+        <div class="inp has-suf"><input type="number" id="s-lookback" min="4" max="52" step="1"><span class="suf">weeks</span></div>
+      </div>
+      <div class="field">
+        <label for="s-cap-in">Leave receipts this size or bigger out <span class="hint">0 for no cap</span></label>
+        <div class="inp"><input type="text" id="s-cap-in" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="field">
+        <label for="s-cap-out">Leave payments this size or bigger out</label>
+        <div class="inp"><input type="text" id="s-cap-out" inputmode="decimal" placeholder="0"></div>
+      </div>
+    </div>
+    <p class="note">The size caps exist because the big movements are the ones you have listed individually above. Averaging them into the run-rate as well would count them twice.</p>
+
+    <h3 class="sub">The three cases</h3>
+    <p class="hint">A bill does not get smaller because the month is going badly, so the cases leave payables and repeating items exactly where they are. What a case changes is whether a receipt is counted, how late it arrives, and how the run-rate is scaled. These defaults are this tool's own conventions, not a rule from anywhere.</p>
+    <div class="scen" id="scen-boxes"></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save all of this</button>
+      <button class="btn ghost" type="button" id="settings-reset">Put the three cases back to the defaults</button>
+    </div>
+  </section>
+
+  <!-- ───────── data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Your data</h2>
+    <p class="hint">Everything is in one JSON file, written with owner-only permissions and replaced atomically, so an interrupted write leaves the file you already had rather than half of a new one. Back it up by copying that file.</p>
+    <pre id="data-file-full"></pre>
+
+    <h3 class="sub">Nothing leaves this machine</h3>
+    <p class="hint">The interface is built into the binary, the tool listens on the loopback address only, and it makes no outbound network call of any kind: no account, no telemetry, no update check, no third-party script or font, and no connection to any bank. There is no bank feed here and there is not going to be one — your statement is a file you exported, and it stays a file on your disk.</p>
+
+    <h3 class="sub">What this is not</h3>
+    <p class="hint">It is not accounting, and it does not try to be. There is no ledger, no double entry, no GST or VAT return, no invoice sent to anybody and no payment made. It is a liquidity view of the next quarter, built from figures you already have, and it is only as good as they are: an invoice you have not entered cannot appear, a customer who has quietly stopped paying still looks like a customer, and the run-rate assumes next quarter looks broadly like last quarter.</p>
+
+    <h3 class="sub">Download the whole forecast</h3>
+    <p class="hint">One row per week per case, as plain decimals a spreadsheet reads without help.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/forecast.csv?scenario=best" download>Best case</a>
+      <a class="btn ghost" href="api/forecast.csv?scenario=base" download>Ordinary case</a>
+      <a class="btn ghost" href="api/forecast.csv?scenario=worst" download>Bad case</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your book stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

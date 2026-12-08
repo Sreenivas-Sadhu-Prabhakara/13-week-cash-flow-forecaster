@@ -1,0 +1,17 @@
+# the built binary
+/13-week-cash-flow-forecaster
+/13-week-cash-flow-forecaster.exe
+
+# the book — somebody's bank transactions and invoices, never commit them
+*-data.json
+*-data.json.tmp-*
+
+# scratch space for local test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
